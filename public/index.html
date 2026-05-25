@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Contact Scraper — India | AML KYC · STOM · Power BI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.8.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --bg2: #151619;
+    --bg3: #1c1d21;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8e9ed;
+    --text2: #8b8d96;
+    --text3: #55575f;
+    --accent: #4f8ef7;
+    --accent-bg: rgba(79,142,247,0.12);
+    --green: #3ecf8e;
+    --green-bg: rgba(62,207,142,0.12);
+    --amber: #f5a623;
+    --amber-bg: rgba(245,166,35,0.1);
+    --red: #e95c5c;
+    --red-bg: rgba(233,92,92,0.1);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.12);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --mono: 'JetBrains Mono', 'Fira Code', 'IBM Plex Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 1rem 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff;
+  }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text2);
+  }
+  .pill {
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-family: var(--mono);
+    border: 0.5px solid;
+  }
+  .pill-green { background: var(--green-bg); color: var(--green); border-color: rgba(62,207,142,0.25); }
+  .pill-blue  { background: var(--accent-bg); color: var(--accent); border-color: rgba(79,142,247,0.25); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(245,166,35,0.25); }
+  .pill-purple{ background: var(--purple-bg); color: var(--purple); border-color: rgba(167,139,250,0.25); }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    overflow: hidden;
+    height: calc(100vh - 54px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 0.5px solid var(--border);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow-y: auto;
+  }
+  .sidebar-section { display: flex; flex-direction: column; gap: 8px; }
+  .sec-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 0.5px solid var(--border2);
+    cursor: pointer;
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all .15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: rgba(255,255,255,0.25); color: var(--text); }
+  .chip.on { background: var(--accent-bg); border-color: rgba(79,142,247,0.4); color: var(--accent); }
+  .chip.on-green { background: var(--green-bg); border-color: rgba(62,207,142,0.4); color: var(--green); }
+  .chip.on-purple { background: var(--purple-bg); border-color: rgba(167,139,250,0.4); color: var(--purple); }
+  .chip.on-amber { background: var(--amber-bg); border-color: rgba(245,166,35,0.4); color: var(--amber); }
+
+  textarea.role-input {
+    width: 100%;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 8px 10px;
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+  }
+  textarea.role-input:focus { outline: none; border-color: var(--accent); }
+  textarea.role-input::placeholder { color: var(--text3); }
+
+  .source-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg3);
+  }
+  .src-opt {
+    padding: 8px;
+    font-size: 11px;
+    font-family: var(--mono);
+    cursor: pointer;
+    text-align: center;
+    color: var(--text2);
+    transition: all .15s;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .src-opt:first-child { border-right: 0.5px solid var(--border2); }
+  .src-opt.active { background: var(--accent-bg); color: var(--accent); }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .location-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--green-bg);
+    border: 0.5px solid rgba(62,207,142,0.2);
+    border-radius: var(--radius);
+  }
+  .location-box span { font-size: 11px; font-family: var(--mono); color: var(--green); }
+
+  .go-btn {
+    width: 100%;
+    padding: 11px;
+    font-size: 13px;
+    font-family: var(--mono);
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity .2s, transform .1s;
+    margin-top: auto;
+  }
+  .go-btn:hover { opacity: .88; }
+  .go-btn:active { transform: scale(.98); }
+  .go-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* MAIN PANEL */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-top {
+    padding: .85rem 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+  .panel-title { font-size: 13px; font-weight: 500; }
+  .panel-actions { display: flex; align-items: center; gap: 8px; }
+
+  .export-btn {
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 5px 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: transparent;
+    color: var(--text2);
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .export-btn:hover { background: var(--bg3); color: var(--text); }
+
+  .results-scroll { flex: 1; overflow-y: auto; padding: 1.25rem; }
+
+  /* STATES */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: .6rem;
+    color: var(--text3);
+    font-size: 12px;
+    text-align: center;
+  }
+  .empty-state i { font-size: 36px; margin-bottom: .5rem; }
+
+  .progress-wrap {
+    padding: 1.5rem;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--bg3);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    animation: scan 1.4s ease-in-out infinite;
+  }
+  @keyframes scan {
+    0%   { width: 0%;   margin-left: 0%; }
+    50%  { width: 55%;  margin-left: 22%; }
+    100% { width: 0%;   margin-left: 100%; }
+  }
+  .progress-steps { display: flex; flex-direction: column; gap: 8px; }
+  .progress-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    background: var(--bg2);
+    transition: all .3s;
+  }
+  .progress-step.active { color: var(--accent); border-color: rgba(79,142,247,0.3); background: var(--accent-bg); }
+  .progress-step.done { color: var(--green); border-color: rgba(62,207,142,0.3); background: var(--green-bg); }
+
+  /* CONTACT CARDS */
+  .contact-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: .75rem;
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    gap: 14px;
+    align-items: start;
+    transition: border-color .15s;
+  }
+  .contact-card:hover { border-color: var(--border2); }
+
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+  .av-blue   { background: var(--accent-bg); color: var(--accent); }
+  .av-green  { background: var(--green-bg);  color: var(--green); }
+  .av-purple { background: var(--purple-bg); color: var(--purple); }
+  .av-amber  { background: var(--amber-bg);  color: var(--amber); }
+
+  .c-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .c-role { font-size: 11px; color: var(--text2); margin-bottom: 8px; }
+  .c-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-item {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .meta-item i { font-size: 13px; color: var(--text3); }
+  .meta-item a { color: var(--accent); text-decoration: none; }
+  .meta-item a:hover { text-decoration: underline; }
+
+  .c-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+
+  .error-box {
+    background: var(--red-bg);
+    border: 0.5px solid rgba(233,92,92,0.3);
+    border-radius: var(--radius);
+    padding: .85rem 1rem;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--red);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* FILTERS BAR */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: .75rem 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--bg2);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .filter-bar span { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+  .filter-chip {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 3px 9px;
+    border-radius: 4px;
+    border: 0.5px solid var(--border2);
+    cursor: pointer;
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all .15s;
+  }
+  .filter-chip.on { background: var(--accent-bg); border-color: rgba(79,142,247,0.4); color: var(--accent); }
+  .search-input {
+    margin-left: auto;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 5px 10px;
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    width: 160px;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text3); }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-radar" style="font-size:15px"></i></div>
+    HR Intelligence — India
+  </div>
+  <div class="header-meta">
+    <span class="pill pill-green"><i class="ti ti-map-pin" style="font-size:10px;vertical-align:-1px;margin-right:3px"></i>India</span>
+    <span class="pill pill-blue">AML KYC</span>
+    <span class="pill pill-purple">STOM</span>
+    <span class="pill pill-amber">Power BI</span>
+  </div>
+</header>
+
+<main>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sec-label">Domain</div>
+      <div class="chip-grid" id="domains">
+        <span class="chip on"       data-val="AML KYC">AML KYC</span>
+        <span class="chip on-purple" data-val="STOM">STOM</span>
+        <span class="chip on-amber" data-val="Power BI">Power BI</span>
+        <span class="chip" data-val="Compliance">Compliance</span>
+        <span class="chip" data-val="Risk Management">Risk Mgmt</span>
+        <span class="chip" data-val="Data Analytics">Analytics</span>
+        <span class="chip" data-val="FinTech">FinTech</span>
+        <span class="chip" data-val="BFSI">BFSI</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sec-label">Target Roles (one per line)</div>
+      <textarea class="role-input" id="roles" placeholder="HR Manager
+Talent Acquisition Lead
+Recruiter
+HR Business Partner
+TA Specialist
+People Operations"></textarea>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sec-label">Company Size</div>
+      <div class="chip-grid" id="sizes">
+        <span class="chip on-green" data-val="startup (1–200 employees)">Startup</span>
+        <span class="chip on-green" data-val="mid-size (200–2000 employees)">Mid-size</span>
+        <span class="chip on-green" data-val="enterprise (2000+ employees)">Enterprise</span>
+        <span class="chip" data-val="MNC">MNC</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sec-label">Cities (India)</div>
+      <div class="chip-grid" id="cities">
+        <span class="chip on" data-val="Mumbai">Mumbai</span>
+        <span class="chip on" data-val="Bangalore">Bengaluru</span>
+        <span class="chip on" data-val="Delhi NCR">Delhi NCR</span>
+        <span class="chip on" data-val="Hyderabad">Hyderabad</span>
+        <span class="chip on" data-val="Pune">Pune</span>
+        <span class="chip" data-val="Chennai">Chennai</span>
+        <span class="chip" data-val="Kolkata">Kolkata</span>
+        <span class="chip" data-val="Ahmedabad">Ahmedabad</span>
+        <span class="chip" data-val="Gurgaon">Gurgaon</span>
+        <span class="chip" data-val="Noida">Noida</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sec-label">Scrape Source</div>
+      <div class="source-toggle">
+        <button class="src-opt active" id="src-google" onclick="setSource('google')">
+          <i class="ti ti-brand-google" style="font-size:13px"></i> Google
+        </button>
+        <button class="src-opt" id="src-linkedin" onclick="setSource('linkedin')">
+          <i class="ti ti-brand-linkedin" style="font-size:13px"></i> LinkedIn
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sec-label">Max Results: <span id="count-label">10</span></div>
+      <input type="range" id="count-range" min="5" max="30" value="10" step="5"
+             oninput="document.getElementById('count-label').textContent=this.value">
+    </div>
+
+    <div class="location-box">
+      <i class="ti ti-map-pin" style="font-size:14px;color:#3ecf8e"></i>
+      <span>Location locked: India</span>
+    </div>
+
+    <button class="go-btn" id="go-btn" onclick="startScrape()">
+      <i class="ti ti-search" style="font-size:15px"></i>
+      Find HR Contacts
+    </button>
+
+  </aside>
+
+  <!-- MAIN PANEL -->
+  <div class="panel">
+    <div class="panel-top">
+      <div class="panel-title">Contact Results</div>
+      <div class="panel-actions">
+        <span id="count-badge" class="pill pill-blue" style="display:none"></span>
+        <button class="export-btn" id="export-btn" onclick="exportCSV()" style="display:none">
+          <i class="ti ti-file-csv" style="font-size:13px"></i> Export CSV
+        </button>
+        <button class="export-btn" id="export-json-btn" onclick="exportJSON()" style="display:none">
+          <i class="ti ti-code" style="font-size:13px"></i> JSON
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filter-bar" style="display:none">
+      <span>Filter:</span>
+      <span id="domain-filters"></span>
+      <input type="text" class="search-input" id="search-input" placeholder="Search name / company…" oninput="filterResults()">
+    </div>
+
+    <div class="results-scroll" id="results-area">
+      <div class="empty-state" id="empty-state">
+        <i class="ti ti-radar" style="color:#4f8ef7;opacity:.3"></i>
+        <span style="color:#8b8d96;font-size:13px;font-weight:500">Ready to scan</span>
+        <span>Configure filters and click Find HR Contacts</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+let source = 'google';
+let allContacts = [];
+
+// Chip toggle
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', function() {
+    const classes = ['on','on-green','on-purple','on-amber'];
+    const isOn = classes.some(cl => this.classList.contains(cl));
+    if (isOn) {
+      classes.forEach(cl => this.classList.remove(cl));
+    } else {
+      const parent = this.closest('[id]');
+      const colorMap = { domains: 'on', sizes: 'on-green', cities: 'on' };
+      this.classList.add(colorMap[parent?.id] || 'on');
+    }
+  });
+});
+
+function getActive(groupId) {
+  return [...document.querySelectorAll(`#${groupId} .chip`)]
+    .filter(c => ['on','on-green','on-purple','on-amber'].some(cl => c.classList.contains(cl)))
+    .map(c => c.dataset.val);
+}
+
+function setSource(s) {
+  source = s;
+  document.getElementById('src-google').classList.toggle('active', s === 'google');
+  document.getElementById('src-linkedin').classList.toggle('active', s === 'linkedin');
+}
+
+function initials(name) {
+  return (name || '??').split(' ').map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
+}
+
+const avCols = ['av-blue','av-green','av-purple','av-amber'];
+
+function cardHTML(c, i) {
+  const col = avCols[i % avCols.length];
+  const domainColor = {
+    'AML KYC': 'pill-blue',
+    'STOM': 'pill-purple',
+    'Power BI': 'pill-amber',
+    'Compliance': 'pill-green',
+    'default': 'pill-blue'
+  };
+  const dc = domainColor[c.domain] || 'pill-blue';
+  const srcLabel = source === 'linkedin' ? 'LinkedIn' : 'Google';
+  return `
+  <div class="contact-card" data-name="${(c.name||'').toLowerCase()}" data-company="${(c.company||'').toLowerCase()}" data-domain="${(c.domain||'').toLowerCase()}">
+    <div class="avatar ${col}">${initials(c.name)}</div>
+    <div>
+      <div class="c-name">${c.name || '—'}</div>
+      <div class="c-role">${c.role || '—'} &middot; ${c.company || '—'}</div>
+      <div class="c-meta">
+        ${c.email ? `<span class="meta-item"><i class="ti ti-mail"></i>${c.email}</span>` : ''}
+        ${c.phone ? `<span class="meta-item"><i class="ti ti-phone"></i>${c.phone}</span>` : ''}
+        ${c.linkedin ? `<span class="meta-item"><i class="ti ti-brand-linkedin"></i><a href="${c.linkedin}" target="_blank" rel="noopener">View Profile</a></span>` : ''}
+        ${c.city ? `<span class="meta-item"><i class="ti ti-map-pin"></i>${c.city}</span>` : ''}
+        ${c.company_url ? `<span class="meta-item"><i class="ti ti-world"></i><a href="${c.company_url}" target="_blank" rel="noopener">Website</a></span>` : ''}
+      </div>
+    </div>
+    <div class="c-tags">
+      <span class="pill ${dc}" style="font-size:10px">${c.domain || ''}</span>
+      <span class="pill" style="background:rgba(255,255,255,0.04);color:#55575f;border-color:rgba(255,255,255,0.08);font-size:10px">${srcLabel}</span>
+    </div>
+  </div>`;
+}
+
+function renderContacts(list) {
+  const area = document.getElementById('results-area');
+  if (!list.length) {
+    area.innerHTML = `<div class="empty-state"><i class="ti ti-search-off" style="opacity:.3;color:#4f8ef7"></i><span style="color:#8b8d96;font-size:13px;font-weight:500">No contacts found</span><span>Try different domains, roles or cities</span></div>`;
+    return;
+  }
+  area.innerHTML = list.map((c,i) => cardHTML(c,i)).join('');
+}
+
+function filterResults() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const activeDomainFilters = [...document.querySelectorAll('#domain-filters .filter-chip.on')].map(c => c.dataset.val.toLowerCase());
+  
+  const filtered = allContacts.filter(c => {
+    const matchQ = !q || (c.name||'').toLowerCase().includes(q) || (c.company||'').toLowerCase().includes(q) || (c.role||'').toLowerCase().includes(q);
+    const matchD = !activeDomainFilters.length || activeDomainFilters.includes((c.domain||'').toLowerCase());
+    return matchQ && matchD;
+  });
+  renderContacts(filtered);
+}
+
+function buildDomainFilters(contacts) {
+  const domains = [...new Set(contacts.map(c => c.domain).filter(Boolean))];
+  const container = document.getElementById('domain-filters');
+  container.innerHTML = domains.map(d => `<span class="filter-chip on" data-val="${d}" onclick="this.classList.toggle('on');filterResults()">${d}</span>`).join('');
+}
+
+function setProgress(steps, active) {
+  const el = document.getElementById('prog-steps');
+  if (!el) return;
+  el.innerHTML = steps.map((s, i) => {
+    let cls = i < active ? 'done' : i === active ? 'active' : '';
+    let ico = i < active ? 'ti-check' : i === active ? 'ti-loader-2' : 'ti-circle';
+    return `<div class="progress-step ${cls}"><i class="ti ${ico}" style="font-size:13px;${i===active?'animation:spin 1s linear infinite':''}"></i>${s}</div>`;
+  }).join('');
+}
+
+async function startScrape() {
+  const domains  = getActive('domains');
+  const sizes    = getActive('sizes');
+  const cities   = getActive('cities');
+  if (!domains.length) { alert('Select at least one domain.'); return; }
+
+  const rolesRaw = document.getElementById('roles').value.trim();
+  const roles = rolesRaw ? rolesRaw.split('\n').map(r=>r.trim()).filter(Boolean) : ['HR Manager','Recruiter','Talent Acquisition Lead'];
+  const maxResults = parseInt(document.getElementById('count-range').value);
+
+  const btn = document.getElementById('go-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2" style="font-size:15px;animation:spin 1s linear infinite"></i> Searching…';
+  document.getElementById('count-badge').style.display = 'none';
+  document.getElementById('export-btn').style.display = 'none';
+  document.getElementById('export-json-btn').style.display = 'none';
+  document.getElementById('filter-bar').style.display = 'none';
+  allContacts = [];
+
+  const steps = [
+    'Building search queries',
+    `Querying ${source === 'linkedin' ? 'LinkedIn' : 'Google'} for ${domains.join(', ')} contacts`,
+    'Extracting contact details',
+    'Validating India location',
+    'Formatting results'
+  ];
+
+  document.getElementById('results-area').innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <div class="progress-steps" id="prog-steps"></div>
+    </div>`;
+  setProgress(steps, 0);
+
+  try {
+    setTimeout(() => setProgress(steps, 1), 300);
+
+    // Call our serverless function instead of direct API call
+    const resp = await fetch('/api/scrape', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        domains,
+        roles,
+        sizes,
+        cities,
+        maxResults,
+        source
+      })
+    });
+
+    setTimeout(() => setProgress(steps, 2), 1200);
+
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+
+    setTimeout(() => setProgress(steps, 3), 200);
+
+    const textContent = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+
+    // Also scrape emails & phones directly from all content (search results + text)
+    const allText = data.content.map(b => {
+      if (b.type === 'text') return b.text;
+      if (b.type === 'mcp_tool_result') return (b.content||[]).map(x=>x.text||'').join(' ');
+      return '';
+    }).join('\n');
+
+    const foundEmails = [...new Set((allText.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g)||[])
+      .filter(e => !e.includes('example') && !e.includes('anthropic') && !e.includes('test')))];
+    const foundPhones = [...new Set((allText.match(/(?:\+91[\s\-]?)?[6-9]\d{9}|\+91[\s\-]?\d{10}|\(\d{3}\)\s?\d{3}[\s\-]\d{4}/g)||[])
+      .map(p => p.replace(/\s/g,'').replace(/^([6-9]\d{9})$/,'+91$1')))];
+
+    let parsed = [];
+    try {
+      const cleaned = textContent.replace(/```json|```/gi, '').trim();
+      const m = cleaned.match(/\[[\s\S]*\]/);
+      if (m) parsed = JSON.parse(m[0]);
+      else parsed = JSON.parse(cleaned);
+    } catch(e) {
+      parsed = fallbackParse(textContent);
+    }
+
+    // Inject any missed emails/phones into contacts that have null values
+    let emailIdx = 0, phoneIdx = 0;
+    parsed = parsed.map(c => {
+      if (!c.email && foundEmails[emailIdx]) c.email = foundEmails[emailIdx++];
+      if (!c.phone && foundPhones[phoneIdx]) c.phone = foundPhones[phoneIdx++];
+      return c;
+    });
+
+    setTimeout(() => setProgress(steps, 4), 200);
+
+    allContacts = parsed.filter(c => c && c.name && c.name.trim());
+
+    setTimeout(() => {
+      renderContacts(allContacts);
+      if (allContacts.length) {
+        buildDomainFilters(allContacts);
+        document.getElementById('filter-bar').style.display = 'flex';
+        document.getElementById('count-badge').textContent = `${allContacts.length} contacts`;
+        document.getElementById('count-badge').style.display = 'inline-flex';
+        document.getElementById('export-btn').style.display = 'flex';
+        document.getElementById('export-json-btn').style.display = 'flex';
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ti ti-search" style="font-size:15px"></i> Find HR Contacts';
+    }, 400);
+
+  } catch(err) {
+    document.getElementById('results-area').innerHTML = `
+      <div class="error-box">
+        <i class="ti ti-alert-circle" style="font-size:16px;flex-shrink:0"></i>
+        <div>
+          <div style="font-weight:600;margin-bottom:4px">Search failed</div>
+          <div style="opacity:.8">${err.message || 'Check your network and try again.'}</div>
+        </div>
+      </div>`;
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-search" style="font-size:15px"></i> Find HR Contacts';
+  }
+}
+
+function fallbackParse(text) {
+  const out = [];
+  const chunks = text.split(/\n(?=\d+\.|\s*[-*]|\s*name:)/i);
+  for (const chunk of chunks) {
+    const obj = {};
+    const lines = chunk.split('\n');
+    for (const line of lines) {
+      const m = line.match(/^[\s\-\*]*(\w[\w\s]*):\s*(.+)/i);
+      if (!m) continue;
+      const key = m[1].toLowerCase().trim().replace(/\s+/g,'_');
+      const val = m[2].trim().replace(/^["']|["']$/g,'');
+      if (key.includes('name')) obj.name = val;
+      else if (key.includes('role')||key.includes('title')) obj.role = val;
+      else if (key.includes('company')) obj.company = val;
+      else if (key.includes('email')) obj.email = val !== 'null' ? val : null;
+      else if (key.includes('phone')) obj.phone = val !== 'null' ? val : null;
+      else if (key.includes('linkedin')) obj.linkedin = val !== 'null' ? val : null;
+      else if (key.includes('city')) obj.city = val;
+      else if (key.includes('domain')) obj.domain = val;
+      else if (key.includes('url')||key.includes('website')) obj.company_url = val !== 'null' ? val : null;
+    }
+    if (obj.name) out.push(obj);
+  }
+  return out;
+}
+
+function exportCSV() {
+  if (!allContacts.length) return;
+  const h = ['Name','Role','Company','Email','Phone','LinkedIn','City','Domain','Company URL'];
+  const rows = allContacts.map(c =>
+    [c.name, c.role, c.company, c.email, c.phone, c.linkedin, c.city, c.domain, c.company_url]
+    .map(v => `"${(v == null ? '' : String(v)).replace(/"/g, '""')}"`)
+  );
+  const csv = '\uFEFF' + [h.map(v=>`"${v}"`), ...rows].map(r => r.join(',')).join('\r\n');
+  download(csv, 'hr_contacts_india.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportJSON() {
+  if (!allContacts.length) return;
+  download(JSON.stringify(allContacts, null, 2), 'hr_contacts_india.json', 'application/json');
+}
+
+function download(content, filename, type) {
+  try {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+  } catch(e) {
+    alert('Download failed: ' + e.message + '\nTry right-clicking the export button and "Save link as".');
+  }
+}
+
+const style = document.createElement('style');
+style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>

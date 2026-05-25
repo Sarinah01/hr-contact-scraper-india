@@ -1,0 +1,12 @@
+{
+  "name": "hr-contact-scraper-india",
+  "version": "1.0.0",
+  "description": "HR Contact Scraper for India - Netlify deployment",
+  "private": true,
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.2"
+  }
+}
