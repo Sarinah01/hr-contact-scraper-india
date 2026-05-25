@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Node modules
+node_modules/
+
+# Office temp files
+~$*
+*.tmp
+
+# PDF and other large files
+*.pdf
+
+# Text files (keep code files only)
+*.txt
+
+# Custom Office Templates
+Custom Office Templates/
+
+# Kingsoft
+KingsoftData/
